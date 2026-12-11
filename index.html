@@ -88,6 +88,7 @@
         callTip3: 'Say "Polish" at any time to switch language.',
         callMic: 'Your browser will ask to use your microphone.',
         notConfigured: 'The call button is not configured yet.',
+        widgetTagline: 'Order support',
         orderTitle: 'View my order',
         orderText: 'During the call the assistant can give you a short code. Open the page below and enter the code to see your order.',
         orderLink: 'View my order',
@@ -109,6 +110,7 @@
         callTip3: 'Powiedz „po polsku” lub „po angielsku”, aby zmienić język.',
         callMic: 'Przeglądarka poprosi o dostęp do mikrofonu.',
         notConfigured: 'Przycisk połączenia nie jest jeszcze skonfigurowany.',
+        widgetTagline: 'Obsługa zamówień',
         orderTitle: 'Zobacz moje zamówienie',
         orderText: 'W trakcie rozmowy asystent może podać krótki kod. Otwórz stronę poniżej i wpisz kod, aby zobaczyć zamówienie.',
         orderLink: 'Zobacz moje zamówienie',
@@ -122,7 +124,23 @@
       }
     };
 
+    var widget = null;      // set when the Cognigy widget has started
+    var currentLang = 'en';
+
+    // Widget subtitle (tagline) follows the page language. updateSettings() is part of the
+    // widget API (https://github.com/Cognigy/click-to-call-widget). If it fails, the
+    // tagline from the endpoint settings stays – the call still works.
+    function setWidgetTagline() {
+      if (!widget || typeof widget.updateSettings !== 'function') return;
+      try {
+        widget.updateSettings({ webrtcWidgetConfig: { tagline: TEXT[currentLang].widgetTagline } });
+      } catch (e) {
+        console.warn('Could not change the widget tagline', e);
+      }
+    }
+
     function setLang(lang) {
+      currentLang = lang;
       var t = TEXT[lang];
       document.documentElement.lang = lang;
       document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.getAttribute('data-t')]; });
@@ -137,6 +155,7 @@
       document.querySelectorAll('.lang button').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
       });
+      setWidgetTagline();
     }
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
@@ -154,7 +173,13 @@
         return;
       }
       try {
-        window.initWebRTCWidget(CLICK_TO_CALL_URL);
+        Promise.resolve(window.initWebRTCWidget(CLICK_TO_CALL_URL)).then(function (w) {
+          widget = w;
+          setWidgetTagline();
+        }).catch(function (e) {
+          document.getElementById('notConfigured').hidden = false;
+          console.error('Click To Call widget failed to start', e);
+        });
       } catch (e) {
         document.getElementById('notConfigured').hidden = false;
         console.error('Click To Call widget failed to start', e);
