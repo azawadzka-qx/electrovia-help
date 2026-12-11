@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ElectroVia – Help with your order</title>
+  <!-- ElectroVia Click-to-Call page (11 Dec 2026).
+       Only ONE thing to change: CLICK_TO_CALL_URL below = the URL from the Voice Gateway endpoint,
+       tab "Click To Call" > "Click To Call Embedding HTML" (the text inside initWebRTCWidget("...")).
+       Docs: https://docs.cognigy.com/click-to-call/embed and https://docs.cognigy.com/click-to-call/configure -->
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f4f6f9; color: #1d2433; line-height: 1.5; }
+    header { background: #0b3d91; color: #fff; }
+    .bar { max-width: 960px; margin: 0 auto; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 22px; font-weight: 700; }
+    .lang button { font: inherit; font-size: 14px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: #fff; color: #0b3d91; }
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    h1 { grid-column: 1 / -1; margin: 0; font-size: 26px; }
+    section { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    details { border-top: 1px solid #e6e9ef; padding: 10px 0; }
+    details:first-of-type { border-top: 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: #3a4357; }
+    .muted { color: #5a6478; font-size: 14px; }
+    .btn { display: inline-block; text-decoration: none; background: #0b3d91; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; }
+    .warn { background: #fff4e5; color: #8a4b00; border-radius: 8px; padding: 10px; font-size: 14px; }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="logo">ElectroVia</div>
+      <div class="lang">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="pl" aria-pressed="false">PL</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1 data-t="title"></h1>
+
+    <div>
+      <section>
+        <h2 data-t="faqTitle"></h2>
+        <div id="faq"></div>
+      </section>
+    </div>
+
+    <aside>
+      <section>
+        <h2 data-t="callTitle"></h2>
+        <p data-t="callText"></p>
+        <ul>
+          <li data-t="callTip1"></li>
+          <li data-t="callTip2"></li>
+          <li data-t="callTip3"></li>
+        </ul>
+        <p class="muted" data-t="callMic"></p>
+        <p class="warn" id="notConfigured" hidden data-t="notConfigured"></p>
+      </section>
+
+      <section>
+        <h2 data-t="orderTitle"></h2>
+        <p data-t="orderText"></p>
+        <a class="btn" href="https://static-trial.cognigy.ai" target="_blank" rel="noopener" data-t="orderLink"></a>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    // >>> CHANGE THIS: paste the URL from the endpoint's Click To Call tab (inside initWebRTCWidget("...")).
+    var CLICK_TO_CALL_URL = "wss://endpoint-trial.cognigy.ai/4ce51e78f5935815e58a5d83ec5e9dbdc65562423e2054ba0bf3ae351ec28790/voiceGateway";
+
+    var TEXT = {
+      en: {
+        title: 'Help with your order',
+        faqTitle: 'Frequently asked questions',
+        callTitle: 'Talk to our voice assistant',
+        callText: 'Press the call button to speak to ElectroVia order support in English or Polish.',
+        callTip1: 'Have your order number ready (it starts with ORD).',
+        callTip2: 'You will be asked for your postcode and the phone number on the order.',
+        callTip3: 'Say "Polish" at any time to switch language.',
+        callMic: 'Your browser will ask to use your microphone.',
+        notConfigured: 'The call button is not configured yet.',
+        orderTitle: 'View my order',
+        orderText: 'During the call the assistant can give you a short code. Open the page below and enter the code to see your order.',
+        orderLink: 'View my order',
+        faq: [
+          ['How long does delivery take?', 'Standard delivery usually takes 3 to 5 working days and Express 1 to 2 working days after dispatch.'],
+          ['Can I cancel after my order has shipped?', 'Once an order has shipped it can’t be cancelled, but you can return it when it arrives.'],
+          ['How do I return a product?', 'Call us with your order number. We will register the return and text you the instructions.'],
+          ['Where do I find my order number?', 'In your order confirmation email and in your ElectroVia account. It starts with ORD.'],
+          ['My item arrived damaged. What should I do?', 'Keep the packaging and call us. We will register a damage report and give you a reference.']
+        ]
+      },
+      pl: {
+        title: 'Pomoc z zamówieniem',
+        faqTitle: 'Najczęstsze pytania',
+        callTitle: 'Porozmawiaj z naszym asystentem głosowym',
+        callText: 'Naciśnij przycisk połączenia, aby porozmawiać z obsługą zamówień ElectroVia po polsku lub po angielsku.',
+        callTip1: 'Przygotuj numer zamówienia (zaczyna się od ORD).',
+        callTip2: 'Asystent zapyta o kod pocztowy i numer telefonu podany w zamówieniu.',
+        callTip3: 'Powiedz „po polsku” lub „po angielsku”, aby zmienić język.',
+        callMic: 'Przeglądarka poprosi o dostęp do mikrofonu.',
+        notConfigured: 'Przycisk połączenia nie jest jeszcze skonfigurowany.',
+        orderTitle: 'Zobacz moje zamówienie',
+        orderText: 'W trakcie rozmowy asystent może podać krótki kod. Otwórz stronę poniżej i wpisz kod, aby zobaczyć zamówienie.',
+        orderLink: 'Zobacz moje zamówienie',
+        faq: [
+          ['Ile trwa dostawa?', 'Dostawa standardowa trwa zwykle 3–5 dni roboczych, a ekspresowa 1–2 dni robocze od wysyłki.'],
+          ['Czy mogę anulować zamówienie po wysyłce?', 'Wysłanego zamówienia nie można anulować, ale możesz je zwrócić po otrzymaniu.'],
+          ['Jak zwrócić produkt?', 'Zadzwoń do nas z numerem zamówienia. Zarejestrujemy zwrot i wyślemy instrukcję SMS-em.'],
+          ['Gdzie znajdę numer zamówienia?', 'W e-mailu potwierdzającym zamówienie i na koncie ElectroVia. Zaczyna się od ORD.'],
+          ['Produkt dotarł uszkodzony. Co zrobić?', 'Zachowaj opakowanie i zadzwoń do nas. Zarejestrujemy zgłoszenie i podamy numer referencyjny.']
+        ]
+      }
+    };
+
+    function setLang(lang) {
+      var t = TEXT[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.getAttribute('data-t')]; });
+      var faq = document.getElementById('faq');
+      faq.textContent = '';
+      t.faq.forEach(function (qa) {
+        var d = document.createElement('details');
+        var s = document.createElement('summary'); s.textContent = qa[0];
+        var p = document.createElement('p'); p.textContent = qa[1];
+        d.appendChild(s); d.appendChild(p); faq.appendChild(d);
+      });
+      document.querySelectorAll('.lang button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+      });
+    }
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+    });
+    setLang('en');
+  </script>
+
+  <!-- Cognigy Click To Call widget (from https://docs.cognigy.com/click-to-call/embed) -->
+  <script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
+  <script>
+    addEventListener('load', function () {
+      var configured = CLICK_TO_CALL_URL.indexOf('PASTE_') === -1;
+      if (!configured || !window.initWebRTCWidget) {
+        document.getElementById('notConfigured').hidden = false;
+        return;
+      }
+      try {
+        window.initWebRTCWidget(CLICK_TO_CALL_URL);
+      } catch (e) {
+        document.getElementById('notConfigured').hidden = false;
+        console.error('Click To Call widget failed to start', e);
+      }
+    });
+  </script>
+</body>
+</html>
